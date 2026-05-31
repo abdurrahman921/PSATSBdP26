@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASESMEN SUMATIF AKHIR TAHUN KELAS 7 SMPN 3 GUNUNG JATI</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#f1f3f6;}
+.header{
+background:#1a237e;color:white;padding:15px;
+display:flex;justify-content:space-between;
+}
+.container{display:flex;height:calc(100vh - 60px);}
+.sidebar{
+width:230px;background:white;padding:10px;
+overflow-y:auto;border-right:1px solid #ccc;
+}
+.sidebar button{
+width:45px;height:45px;margin:5px;
+border:none;background:#e0e0e0;cursor:pointer;font-weight:bold;
+}
+.sidebar button.answered{
+background:#1a237e;color:white;
+}
+.content{flex:1;padding:30px;}
+.option{margin:8px 0;}
+.hidden{display:none;}
+.timer{font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div id="welcome" style="text-align:center;padding:60px;">
+<h1>ASESMEN SUMATIF AKHIR TAHUN</h1>
+<h2>ASAT KELAS 7 SBdP</h2>
+<h3>SMPN 3 GUNUNGJATI</h3>
+<input type="text" id="nama" placeholder="Masukkan Nama" style="padding:10px;width:250px;">
+<br><br>
+<input type="text" id="kelas" placeholder="Masukkan Kelas (Contoh: X-A)" style="padding:10px;width:250px;">
+<br><br>
+<input type="text" id="nomertes" placeholder="Masukkan Nomer Tes" style="padding:10px;width:250px;">
+<br><br>
+<button onclick="mulaiUjian()">Mulai Ujian</button>
+</div>
+
+<div id="exam" class="hidden">
+<div class="header">
+<div>ASAT KELAS 7</div>
+<div class="timer">Sisa Waktu: <span id="time">90:00</span></div>
+</div>
+
+<div class="container">
+<div class="sidebar" id="nomorSoal"></div>
+<div class="content">
+<h3 id="soalText"></h3>
+<div id="opsi"></div>
+<br>
+<button onclick="prev()">Sebelumnya</button>
+<button onclick="next()">Selanjutnya</button>
+<button onclick="selesai()">Selesai</button>
+</div>
+</div>
+</div>
+
+<div id="hasil" class="hidden" style="text-align:center;padding:60px;">
+<h2>UJIAN SELESAI</h2>
+<h3 id="nilai"></h3>
+<br>
+<button onclick="keluar()">KELUAR UJIAN</button>
+</div>
+
+<script>
+
+// ================== 50 SOAL ==================
+const soal = [
+{
+q:`Tipografi adalah seni dan teknik ....`,
+o:[
+"membuat patung",
+"mengatur huruf dalam sebuah desain",
+"membuat kerajinan",
+"melukis pemandangan"
+],
+a:1
+},
+{
+q:`Tujuan utama tipografi dalam sebuah desain adalah ....`,
+o:[
+"memperberat tampilan",
+"memperjelas pesan",
+"memperbanyak gambar",
+"mengurangi informasi"
+],
+a:1
+},
+{
+q:`Salah satu fungsi tipografi adalah ....`,
+o:[
+"mengatur tata letak huruf",
+"membuat bangunan",
+"mengolah bahan makanan",
+"membuat alat musik"
+],
+a:0
+},
+{
+q:`Tipografi yang baik harus memiliki tingkat ....`,
+o:[
+"kesulitan tinggi",
+"kerumitan tinggi",
+"keterbacaan yang baik",
+"ukuran besar"
+],
+a:2
+},
+{
+q:`Pengaturan jarak antarhuruf dalam tipografi disebut ....`,
+o:[
+"ilustrasi",
+"kerning",
+"kolase",
+"perspektif"
+],
+a:1
+},
+{
+q:`Pengaturan jarak antarbaris pada teks disebut ....`,
+o:[
+"leading",
+"sketsa",
+"layout",
+"proporsi"
+],
+a:0
+},
+{
+q:`Tipografi yang baik membantu pembaca untuk ....`,
+o:[
+"memahami informasi",
+"mengubah warna",
+"memperbesar gambar",
+"membuat animasi"
+],
+a:0
+},
+{
+q:`Dalam sebuah poster, tipografi berfungsi untuk ....`,
+o:[
+"menyampaikan pesan secara jelas",
+"mengganti gambar",
+"memperkecil kertas",
+"menambah biaya produksi"
+],
+a:0
+},
+{
+q:`Salah satu prinsip tipografi adalah ....`,
+o:[
+"keterbacaan",
+"ketebalan kertas",
+"ukuran bingkai",
+"panjang meja"
+],
+a:0
+},
+{
+q:`Penggunaan huruf yang seragam dalam suatu desain menunjukkan prinsip ....`,
+o:[
+"variasi",
+"konsistensi",
+"kontras",
+"perspektif"
+],
+a:1
+},
+{
+q:`Tipografi sering digunakan dalam media berikut, kecuali ....`,
+o:[
+"poster",
+"brosur",
+"logo",
+"cangkir"
+],
+a:3
+},
+{
+q:`Pemilihan ukuran huruf yang tepat bertujuan agar ....`,
+o:[
+"mudah dibaca",
+"sulit dipahami",
+"lebih mahal",
+"lebih berat"
+],
+a:0
+},
+{
+q:`Tipografi merupakan bagian penting dalam ....`,
+o:[
+"desain komunikasi visual",
+"olahraga",
+"pertanian",
+"peternakan"
+],
+a:0
+},
+{
+q:`Tipografi dapat membantu menarik ....`,
+o:[
+"perhatian pembaca",
+"debu",
+"hujan",
+"suara"
+],
+a:0
+},
+{
+q:`Susunan huruf yang rapi akan membuat informasi lebih ....`,
+o:[
+"membingungkan",
+"sulit dipahami",
+"jelas",
+"panjang"
+],
+a:2
+},
+{
+q:`Logo merupakan ....`,
+o:[
+"identitas visual",
+"alat komunikasi",
+"karya sastra",
+"alat musik"
+],
+a:0
+},
+{
+q:`Fungsi utama logo adalah ....`,
+o:[
+"sebagai identitas suatu lembaga atau produk",
+"menghias jalan",
+"mengurangi biaya produksi",
+"memperbesar gedung"
+],
+a:0
+},
+{
+q:`Logo yang baik sebaiknya ....`,
+o:[
+"rumit",
+"sederhana",
+"sulit diingat",
+"penuh tulisan"
+],
+a:1
+},
+{
+q:`Salah satu ciri logo yang baik adalah ....`,
+o:[
+"mudah diingat",
+"sulit dikenali",
+"terlalu rumit",
+"tidak jelas"
+],
+a:0
+},
+{
+q:`Logo digunakan untuk membangun ....`,
+o:[
+"citra",
+"pagar",
+"jalan",
+"taman"
+],
+a:0
+},
+{
+q:`Langkah pertama dalam membuat logo adalah ....`,
+o:[
+"menentukan konsep",
+"mencetak logo",
+"memasarkan produk",
+"menghapus desain"
+],
+a:0
+},
+{
+q:`Sebelum membuat logo, desainer biasanya membuat ....`,
+o:[
+"sketsa",
+"laporan",
+"tabel",
+"daftar hadir"
+],
+a:0
+},
+{
+q:`Warna pada logo berfungsi untuk ....`,
+o:[
+"memperkuat karakter dan pesan",
+"memperbesar ukuran",
+"mengurangi kualitas",
+"memperberat desain"
+],
+a:0
+},
+{
+q:`Logo yang mudah dikenali akan membantu ....`,
+o:[
+"meningkatkan daya ingat masyarakat",
+"mengurangi promosi",
+"menghilangkan identitas",
+"memperkecil usaha"
+],
+a:0
+},
+{
+q:`Logo harus sesuai dengan ....`,
+o:[
+"identitas yang diwakili",
+"cuaca",
+"musim",
+"arah angin"
+],
+a:0
+},
+{
+q:`Simbol dalam logo berfungsi untuk ....`,
+o:[
+"mewakili makna tertentu",
+"memperberat gambar",
+"menghilangkan warna",
+"menghapus tulisan"
+],
+a:0
+},
+{
+q:`Logo sekolah digunakan sebagai ....`,
+o:[
+"identitas sekolah",
+"alat tulis",
+"alat ukur",
+"perlengkapan olahraga"
+],
+a:0
+},
+{
+q:`Logo yang terlalu rumit biasanya ....`,
+o:[
+"sulit diingat",
+"lebih menarik",
+"lebih sederhana",
+"lebih jelas"
+],
+a:0
+},
+{
+q:`Tahap setelah membuat sketsa logo adalah ....`,
+o:[
+"menyempurnakan desain",
+"menghapus konsep",
+"membuang gambar",
+"mengganti tema"
+],
+a:0
+},
+{
+q:`Logo yang baik dapat meningkatkan ....`,
+o:[
+"kepercayaan masyarakat",
+"jumlah sampah",
+"kebisingan",
+"kemacetan"
+],
+a:0
+},
+{
+q:`Berkarya seni untuk perubahan bertujuan ....`,
+o:[
+"menyampaikan pesan positif",
+"mencari keuntungan semata",
+"mengurangi kreativitas",
+"memperbanyak masalah"
+],
+a:0
+},
+{
+q:`Karya seni untuk perubahan dapat digunakan untuk ....`,
+o:[
+"mengajak masyarakat melakukan hal baik",
+"menyebarkan informasi palsu",
+"menambah konflik",
+"mengurangi kepedulian"
+],
+a:0
+},
+{
+q:`Tema menjaga kebersihan lingkungan termasuk tema ....`,
+o:[
+"lingkungan hidup",
+"olahraga",
+"hiburan",
+"transportasi"
+],
+a:0
+},
+{
+q:`Poster bertuliskan "Kurangi Sampah Plastik" termasuk karya seni bertema ....`,
+o:[
+"lingkungan",
+"ekonomi",
+"budaya",
+"olahraga"
+],
+a:0
+},
+{
+q:`Pesan "Stop Bullying" termasuk tema ....`,
+o:[
+"sosial",
+"pertanian",
+"perdagangan",
+"transportasi"
+],
+a:0
+},
+{
+q:`Salah satu bentuk karya seni untuk perubahan adalah ....`,
+o:[
+"poster",
+"meja",
+"kursi",
+"lemari"
+],
+a:0
+},
+{
+q:`Komik edukatif dapat digunakan untuk ....`,
+o:[
+"menyampaikan pesan pendidikan",
+"menyimpan barang",
+"menghitung angka",
+"mencetak uang"
+],
+a:0
+},
+{
+q:`Langkah pertama berkarya seni untuk perubahan adalah ....`,
+o:[
+"menentukan masalah yang akan diangkat",
+"menjual karya",
+"membingkai karya",
+"memberi tanda tangan"
+],
+a:0
+},
+{
+q:`Setelah menentukan masalah, langkah berikutnya adalah ....`,
+o:[
+"menentukan pesan utama",
+"menjual karya",
+"membuang sketsa",
+"mencetak sertifikat"
+],
+a:0
+},
+{
+q:`Pesan dalam karya seni harus ....`,
+o:[
+"jelas dan mudah dipahami",
+"membingungkan",
+"terlalu panjang",
+"sulit dibaca"
+],
+a:0
+},
+{
+q:`Karya seni yang mengajak masyarakat menjaga kebersihan bertujuan meningkatkan ....`,
+o:[
+"kesadaran lingkungan",
+"pencemaran",
+"kerusakan alam",
+"pemborosan"
+],
+a:0
+},
+{
+q:`Mural sering digunakan sebagai media ....`,
+o:[
+"kampanye sosial",
+"perhitungan matematika",
+"penyimpanan data",
+"permainan"
+],
+a:0
+},
+{
+q:`Slogan "Ayo Menanam Pohon" bertujuan ....`,
+o:[
+"menjaga lingkungan",
+"merusak hutan",
+"mengurangi tanaman",
+"menebang pohon"
+],
+a:0
+},
+{
+q:`Karya seni yang mengajak hidup sehat termasuk tema ....`,
+o:[
+"kesehatan",
+"teknologi",
+"ekonomi",
+"geografi"
+],
+a:0
+},
+{
+q:`Poster tentang pentingnya membaca termasuk tema ....`,
+o:[
+"pendidikan",
+"olahraga",
+"hiburan",
+"transportasi"
+],
+a:0
+},
+{
+q:`Salah satu tujuan karya seni untuk perubahan adalah ....`,
+o:[
+"meningkatkan kepedulian masyarakat",
+"memperbanyak masalah",
+"mengurangi informasi",
+"menghambat kreativitas"
+],
+a:0
+},
+{
+q:`Karya seni yang baik untuk perubahan harus memiliki ....`,
+o:[
+"pesan yang kuat",
+"pesan yang tidak jelas",
+"gambar tanpa makna",
+"tulisan acak"
+],
+a:0
+},
+{
+q:`Media yang paling sering digunakan untuk kampanye sosial adalah ....`,
+o:[
+"poster",
+"batu",
+"kayu bakar",
+"ember"
+],
+a:0
+},
+{
+q:`Karya seni dapat menjadi sarana komunikasi karena ....`,
+o:[
+"mampu menyampaikan pesan kepada masyarakat",
+"menghasilkan suara keras",
+"menambah ukuran ruangan",
+"mengurangi warna"
+],
+a:0
+},
+{
+q:`Tujuan akhir berkarya seni untuk perubahan adalah ....`,
+o:[
+"menciptakan perubahan positif dalam masyarakat",
+"memperbanyak konflik",
+"mengurangi kepedulian",
+"menghilangkan informasi"
+],
+a:0
+}
+];
+
+
+let index=0;
+let jawaban=[];
+let waktu=90*60;
+let timer;
+let jumlahPelanggaran = 0; // Variabel baru untuk menghitung pindah tab
+
+function mulaiUjian(){
+if(document.getElementById("nama").value==""){alert("Nama wajib diisi!");return;}
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("exam").classList.remove("hidden");
+buatNomor();
+tampilSoal();
+mulaiTimer();
+}
+
+function buatNomor(){
+let html="";
+soal.forEach((s,i)=>{
+html+=`<button onclick="lompat(${i})" id="btn${i}">${i+1}</button>`;
+});
+document.getElementById("nomorSoal").innerHTML=html;
+}
+
+function tampilSoal(){
+document.querySelectorAll(".sidebar button")
+.forEach(btn=>{
+btn.style.background="#e0e0e0";
+});
+
+document.getElementById("btn"+index)
+.style.background="orange";
+document.getElementById("soalText").innerText=soal[index].q;
+let html="";
+soal[index].o.forEach((opsi,i)=>{
+html+=`<div class="option">
+<input type="radio" name="jawab" value="${i}"
+${jawaban[index]==i?"checked":""}
+onchange="simpan(${i})"> ${opsi}
+</div>`;
+});
+document.getElementById("opsi").innerHTML=html;
+}
+
+function simpan(val){
+jawaban[index]=val;
+document.getElementById("btn"+index).classList.add("answered");
+}
+
+function next(){if(index<soal.length-1){index++;tampilSoal();}}
+function prev(){if(index>0){index--;tampilSoal();}}
+function lompat(i){index=i;tampilSoal();}
+
+function mulaiTimer(){
+
+timer=setInterval(()=>{
+
+waktu--;
+
+let m = Math.floor(waktu / 60);
+let d = waktu % 60;
+
+document.getElementById("time").innerText =
+m + ":" + (d < 10 ? "0" + d : d);
+
+if(waktu <= 0){
+
+clearInterval(timer);
+
+alert("Waktu ujian habis!");
+
+selesai();
+
+}
+
+},1000);
+
+}
+function selesai(){
+clearInterval(timer);
+
+// HITUNG JAWABAN BENAR
+let skorBenar = 0;
+
+soal.forEach((s, i) => {
+
+if(jawaban[i] == s.a){
+skorBenar++;
+}
+
+});
+
+// SKOR 0-100
+let skorAwal =
+Math.round((skorBenar / soal.length) * 100);
+
+// KURANGI PELANGGARAN
+let skorAkhir =
+skorAwal - (jumlahPelanggaran * 3);
+
+if(skorAkhir < 0){
+skorAkhir = 0;
+}
+
+// DATA PESERTA
+let namaPeserta =
+document.getElementById("nama").value;
+
+let kelasPeserta =
+document.getElementById("kelas").value;
+
+// TAMPILKAN HASIL
+document.getElementById("exam")
+.classList.add("hidden");
+
+document.getElementById("hasil")
+.classList.remove("hidden");
+
+let totalPengurangan = jumlahPelanggaran * 3;
+
+let pesanHasil = `
+Nama : ${namaPeserta}<br>
+Kelas : ${kelasPeserta}<br><br>
+
+Benar : ${skorBenar} dari ${soal.length}<br>
+
+Pelanggaran : ${jumlahPelanggaran}<br>
+Pengurangan Nilai : ${totalPengurangan}<br><br>
+
+Nilai Sebelum Pengurangan : <b>${skorAwal}</b><br>
+Nilai Sesudah Pengurangan : <b>${skorAkhir}</b>
+`;
+
+document.getElementById("nilai")
+.innerHTML = pesanHasil;
+
+// KIRIM DATA
+kirimKeGoogleSheets(
+namaPeserta,
+kelasPeserta,
+skorAwal,
+jumlahPelanggaran,
+skorAkhir
+);
+
+}
+
+function kirimKeGoogleSheets(
+nama,
+kelas,
+skorAwal,
+pelanggaran,
+skorAkhir
+) {
+    // Tambahkan parameter kelas
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbyTnlswrdUNB_Ru-WYEBKuduZqYAOSYBnCsmIz4PvoOa6HwLhmRJpXVnguTeba-TQAB/exec';
+    
+    const formData = new FormData();
+
+formData.append('nama', nama);
+formData.append('kelas', kelas);
+
+formData.append('nilai_awal', skorAwal);
+
+formData.append('pelanggaran', pelanggaran);
+
+formData.append('pengurangan', pelanggaran * 3);
+
+formData.append('nilai_akhir', skorAkhir);
+
+    fetch(scriptURL, { 
+        method: 'POST', 
+        body: formData,
+        mode: 'no-cors' // Menghindari masalah CORS di browser tertentu
+    })
+    .then(() => {
+        console.log("Data terkirim ke Spreadsheet!");
+    })
+    .catch(error => {
+        console.error('Gagal mengirim!', error);
+        alert("Koneksi bermasalah, skor mungkin tidak tersimpan.");
+    });
+}
+
+function keluar(){
+document.body.innerHTML="<h2 style='text-align:center;margin-top:100px;'>Anda telah keluar dari ujian.</h2>";
+}
+
+// Deteksi jika user pindah tab atau minimize browser
+let waktuKeluar = null;
+
+document.addEventListener("visibilitychange", function () {
+
+    if (document.hidden) {
+
+        waktuKeluar = Date.now();
+
+    } else {
+
+        if (waktuKeluar) {
+
+            let durasi = (Date.now() - waktuKeluar) / 1000;
+
+            // Jika kembali kurang dari 8 detik,
+            // dianggap layar mati/terkunci
+            if (durasi > 8) {
+
+                jumlahPelanggaran++;
+
+                alert(
+                    "WARNING: Anda terdeteksi meninggalkan halaman ujian.\n" +
+                    "Nilai dikurangi 3 poin.\n" +
+                    "Pelanggaran: " + jumlahPelanggaran
+                );
+            }
+
+            waktuKeluar = null;
+        }
+    }
+});
+
+</script>
+</body>
+</html>
